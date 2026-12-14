@@ -54,7 +54,7 @@ Server component. Layout: single centered column at every width.
 - Intro sentence (EN): "I'm a developer who builds web and mobile products with
   React, Next.js and React Native. Now I'm studying AI engineering — learning to
   build with language models and bring them into real products."
-- Status line: "Currently — IT Collaborator at Viettel Timor (Telemor)".
+- Status line: "Currently — IT Staff at Viettel Timor (Telemor)".
 - Two links: "See my work" → `#projects` (primary), "Get in touch" → `#contact`.
 - Motion: one small client leaf fades/rises the text block once on load
   (`duration.xl`, `ease.out`, stagger from tokens); reduced-motion = static.
@@ -72,7 +72,7 @@ after hardware, networking and databases for retail systems — both the cashier
 front line and the back office — across Leader Hypermarket, Leader Mart, Cement
 Timor, Auto Timor Leste and Lisun Timor."
 
-Paragraph 2 (EN, rewritten): "Since 2025 I've been an IT Collaborator in the
+Paragraph 2 (EN, rewritten): "Since 2025 I've been an IT Staff in the
 Software Development department at Viettel Timor (Telemor), one of Timor-Leste's
 leading telecommunications companies, building real applications used by staff
 and customers."
@@ -82,7 +82,7 @@ Roadmap — three stops on one hairline:
 | Stop | Year | Title | Org | Line |
 |---|---|---|---|---|
 | 1 | 2023 – 2025 | IT Support | Leader Group | Kept retail systems, networks and databases running. |
-| 2 | 2025 – Now | IT Collaborator | Viettel Timor (Telemor) | Building software in the Software Development department. |
+| 2 | 2025 – Now | IT Staff | Viettel Timor (Telemor) | Building software in the Software Development department. |
 | 3 | Next | AI Engineer | Studying | Learning to build products with language models. |
 
 - Desktop (`md+`): horizontal 1px rule, three columns, a dot on the rule per

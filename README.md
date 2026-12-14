@@ -15,18 +15,18 @@
   <img src="https://img.shields.io/badge/Based_in-Dili,_Timor--Leste-000000?style=flat-square" alt="Based in Dili, Timor-Leste" />
 </p>
 
-> **Currently** IT Collaborator at Viettel Timor, Unipessoal, Lda. (Telemor)
+> **Currently** IT Staff at Viettel Timor, Unipessoal, Lda. (Telemor)
 
 ## About Me
 
 I'm a developer with over three years of professional experience in IT and systems maintenance. At Leader Group I looked after hardware, networking and databases for retail systems — both the cashier front line and the back office — across Leader Hypermarket, Leader Mart, Cement Timor, Auto Timor Leste and Lisun Timor.
 
-Since 2025 I've been an IT Collaborator in the Software Development department at Viettel Timor, Unipessoal, Lda. (Telemor), one of Timor-Leste's leading telecommunications companies, building real applications used by staff and customers.
+Since 2025 I've been an IT Staff in the Software Development department at Viettel Timor, Unipessoal, Lda. (Telemor), one of Timor-Leste's leading telecommunications companies, building real applications used by staff and customers.
 
 | | Role | Where | |
 |---|---|---|---|
 | **2023 – 2025** | IT Support | Leader Group | Kept retail systems, networks and databases running. |
-| **2025 – Now** | IT Collaborator | Viettel Timor (Telemor) | Building software in the Software Development department. |
+| **2025 – Now** | IT Staff | Viettel Timor (Telemor) | Building software in the Software Development department. |
 | **Next** | AI Engineer | Studying | Learning to build products with large language models. |
 
 ## Projects
