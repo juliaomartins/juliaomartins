@@ -242,7 +242,7 @@ export { gsap, ScrollTrigger };
   "eyebrow": "Developer · Studying AI Engineering",
   "intro": "I'm a developer who builds web and mobile products with React, Next.js and React Native. Now I'm studying AI engineering — learning to build with language models and bring them into real products.",
   "currentLabel": "Currently",
-  "currentRole": "IT Collaborator at Viettel Timor (Telemor)",
+  "currentRole": "IT Staff at Viettel Timor (Telemor)",
   "primaryCta": "See my work",
   "secondaryCta": "Get in touch"
 },
@@ -255,7 +255,7 @@ In `messages/te.json`:
   "eyebrow": "Developer · Estuda AI Engineering",
   "intro": "Ha'u developer ida ne'ebé harii produtu web no mobile ho React, Next.js no React Native. Agora ha'u estuda hela AI engineering — aprende oinsá harii ho modelu lian (language models) no hatama sira ba produtu reál.",
   "currentLabel": "Agora dadaun",
-  "currentRole": "IT Kolaborador iha Viettel Timor (Telemor)",
+  "currentRole": "IT Staff iha Viettel Timor (Telemor)",
   "primaryCta": "Haree ha'u-nia servisu",
   "secondaryCta": "Kontaktu ha'u"
 },
@@ -412,7 +412,7 @@ and inside the component use `en.home.eyebrow` for the small uppercase line (whe
 
 - [ ] **Step 11: Verify** — rerun `serve.sh` (clean build), `npm run lint` (0 errors), then:
 
-Run: `bash $SP/check-ssr.sh "Studying AI Engineering" "See my work" "IT Collaborator at Viettel Timor" '!Transitioning to' '!Junior Developer'`
+Run: `bash $SP/check-ssr.sh "Studying AI Engineering" "See my work" "IT Staff at Viettel Timor" '!Transitioning to' '!Junior Developer'`
 Expected: all PASS.
 Run: `LOCALE=te bash $SP/check-ssr.sh "Estuda AI Engineering" "Kontaktu ha"`
 Expected: all PASS.
@@ -694,11 +694,11 @@ export type TimelineItem = {
 "about": {
   "title": "About Me",
   "paragraph1": "I'm a developer with over three years of professional experience in IT and systems maintenance. At Leader Group I looked after hardware, networking and databases for retail systems — both the cashier front line and the back office — across Leader Hypermarket, Leader Mart, Cement Timor, Auto Timor Leste and Lisun Timor.",
-  "paragraph2": "Since 2025 I've been an IT Collaborator in the Software Development department at Viettel Timor (Telemor), one of Timor-Leste's leading telecommunications companies, building real applications used by staff and customers.",
+  "paragraph2": "Since 2025 I've been an IT Staff in the Software Development department at Viettel Timor (Telemor), one of Timor-Leste's leading telecommunications companies, building real applications used by staff and customers.",
   "roadmapTitle": "Roadmap",
   "timeline": [
     { "year": "2023 – 2025", "title": "IT Support", "company": "Leader Group", "description": "Kept retail systems, networks and databases running.", "status": "past" },
-    { "year": "2025 – Now", "title": "IT Collaborator", "company": "Viettel Timor (Telemor)", "description": "Building software in the Software Development department.", "status": "current" },
+    { "year": "2025 – Now", "title": "IT Staff", "company": "Viettel Timor (Telemor)", "description": "Building software in the Software Development department.", "status": "current" },
     { "year": "Next", "title": "AI Engineer", "company": "Studying", "description": "Learning to build products with language models.", "status": "next" }
   ]
 },
@@ -710,7 +710,7 @@ and in `te.json`:
 "about": {
   "title": "Konaba Ha'u",
   "paragraph1": "Ha'u developer ida ho esperiénsia profisionál liu tinan tolu iha área IT no manutensaun sistema. Iha Leader Group, ha'u tau matan ba hardware, rede (networking) no baze-dadus ba sistema retail — kaixa (frontline) no back-office — iha Leader Hypermarket, Leader Mart, Cement Timor, Auto Timor Leste no Lisun Timor.",
-  "paragraph2": "Desde 2025, ha'u servisu hanesan IT Kolaborador iha departamentu Software Development iha Viettel Timor (Telemor), kompañia telekomunikasaun boot ida iha Timor-Leste, hodi harii aplikasaun reál ne'ebé funsionáriu no kliente sira uza.",
+  "paragraph2": "Desde 2025, ha'u servisu hanesan IT Staff iha departamentu Software Development iha Viettel Timor (Telemor), kompañia telekomunikasaun boot ida iha Timor-Leste, hodi harii aplikasaun reál ne'ebé funsionáriu no kliente sira uza.",
   "roadmapTitle": "Dalan Karreira",
   "timeline": [
     { "year": "2023 – 2025", "title": "Apoiu IT", "company": "Leader Group", "description": "Mantein sistema retail, rede no baze-dadus la'o di'ak.", "status": "past" },
