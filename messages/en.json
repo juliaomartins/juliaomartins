@@ -50,6 +50,16 @@
     "openInNewTab": "(opens in a new tab)",
     "items": [
       {
+        "name": "Telemor Web Portal",
+        "description": "Public web portal for Telemor. I improved the UI and the UX, added new pages, and built an admin portal where the team can enter content. What they type in the admin portal shows on the web portal exactly.",
+        "tags": [
+          "C#",
+          "ASP.NET Core MVC"
+        ],
+        "linkLabel": "Visit site",
+        "href": "https://telemor.tl/"
+      },
+      {
         "name": "Life Mor",
         "description": "iOS app for Telemor staff to manage their daily work activities, published on the App Store.",
         "tags": [
@@ -74,6 +84,7 @@
         "description": "Queue system for the DRCCMD 2026 event at Palm Spring: register visitors, print QR code badges, scan QR codes with a phone when visitors arrive, and display a welcome message on the lobby screen for visitors who are registered in the system.",
         "tags": [
           "Django",
+          "REST API",
           "Next.js",
           "React Native",
           "EXPO"
