@@ -50,6 +50,16 @@
     "openInNewTab": "(loke iha tab foun)",
     "items": [
       {
+        "name": "Telemor Web Portal",
+        "description": "Web portal públiku ba Telemor. Ha'u hadi'a UI no UX, aumenta pájina foun sira, no hari' admin portal ne'ebé ekipa bele hatama konteúdu. Saida mak sira hatama iha admin portal, sai hanesan ne'e duni iha web portal.",
+        "tags": [
+          "C#",
+          "ASP.NET Core MVC"
+        ],
+        "linkLabel": "Vizita website",
+        "href": "https://telemor.tl/"
+      },
+      {
         "name": "Life Mor",
         "description": "Aplikasaun iOS ba funsionáriu Telemor sira hodi jere sira-nia atividade servisu loroloron, publika iha App Store.",
         "tags": [
@@ -74,6 +84,7 @@
         "description": "Sistema Queue ba eventu DRCCMD 2026 iha Palm Spring: rejista vizitante sira, imprime kartaun ho QR Code, uza telefone atu skan QR Code bainhira vizitante sira to’o, no hatudu mensajen Bemvindu iha screen lobby ba vizitante neebe rejistradu validu iha sistema.",
         "tags": [
           "Django",
+          "REST API",
           "Next.js",
           "React Native",
           "EXPO"
