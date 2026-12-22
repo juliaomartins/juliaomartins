@@ -15,5 +15,4 @@ export const renamedMedia: readonly { from: string; to: string }[] = [
   { from: "/gallery/2026-10-24-hacktoberfest-group.jpg", to: "/gallery/juliao-martins-2026-10-24-dili-hacktoberfest-group.jpg" },
   { from: "/gallery/2026-10-drccmd-inovtec.webp", to: "/gallery/juliao-martins-2026-10-drccmd-inovtec.webp" },
   { from: "/gallery/2026-07-18-telemor-picnic-team.jpg", to: "/gallery/juliao-martins-2026-07-18-telemor-island-picnic-team.jpg" },
-  { from: "/gallery/2026-07-18-telemor-picnic-group.jpg", to: "/gallery/juliao-martins-2026-07-18-telemor-island-picnic-group.jpg" },
 ];
