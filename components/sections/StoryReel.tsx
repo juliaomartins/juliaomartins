@@ -4,7 +4,13 @@ import { useGSAP } from "@gsap/react";
 import { ChevronRight, Play, RotateCcw, Square } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
@@ -156,11 +162,13 @@ export default function StoryReel({
     arm();
     const run = ++runRef.current;
     timelineRef.current?.kill();
+    // Hold first: the strip's nudge measures layout, which is cheap before
+    // this handler has written any styles and a forced reflow after.
+    setHold(true, source === "button");
     reset(p);
     sourceRef.current = source;
     suppressHoverRef.current = false;
     go("playing");
-    setHold(true, source === "button");
     // Start states, set once here: the tweens below are plain `to`s, which
     // read them only when the playhead reaches each frame. Twenty-one
     // `fromTo`s would all render at creation, inside the hover handler.
@@ -332,6 +340,28 @@ export default function StoryReel({
     ? (event: MouseEvent) => event.preventDefault()
     : undefined;
 
+  // The images themselves never change: memoized, a state change (arming,
+  // each new frame) re-renders only their wrappers, not eight next/image
+  // srcset builds.
+  const coverImage = useMemo(
+    () => <Image src={cover} alt={label} fill sizes={sizes} className="object-cover" />,
+    [cover, label, sizes]
+  );
+  const frameImages = useMemo(
+    () =>
+      frames.map((frame) => (
+        <Image
+          key={frame.id}
+          src={frame.src}
+          alt={t(`frames.${frame.id}`)}
+          fill
+          sizes={sizes}
+          className="object-cover"
+        />
+      )),
+    [frames, sizes, t]
+  );
+
   const total = frames.length;
   const [text, Icon] = reduced
     ? current === 0
@@ -353,14 +383,9 @@ export default function StoryReel({
       onPointerLeave={() => handlersRef.current?.leave()}
       className="absolute inset-0"
     >
-      <Image
-        src={cover}
-        alt={label}
-        fill
-        sizes={sizes}
-        aria-hidden={current > 0 || undefined}
-        className="object-cover"
-      />
+      <div className="absolute inset-0" aria-hidden={current > 0 || undefined}>
+        {coverImage}
+      </div>
 
       {frames.map((frame, i) => (
         <div
@@ -370,13 +395,7 @@ export default function StoryReel({
           className={cn("absolute inset-0 overflow-hidden", !armed && "hidden")}
           style={{ clipPath: clip.hidden }}
         >
-          <Image
-            src={frame.src}
-            alt={t(`frames.${frame.id}`)}
-            fill
-            sizes={sizes}
-            className="object-cover"
-          />
+          {frameImages[i]}
         </div>
       ))}
 
