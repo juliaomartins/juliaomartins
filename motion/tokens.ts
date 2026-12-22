@@ -73,12 +73,18 @@ export const heroIdleTimeout = 1200;
 
 /**
  * Gallery loop. Speed in px per second, so the pace reads the same whatever
- * the strip's width; `settle` is how long hover / Pause take to glide the
- * strip to a stop (and back), rather than freezing it mid-frame.
+ * the strip's width; `settle` is how long a change of pace takes to glide in
+ * (and back), rather than snapping the strip mid-frame.
+ *
+ * `hoverScale` is the timeScale the loop glides to while the pointer is over
+ * the strip — a lift, not a jump, so the strip answers the pointer without
+ * the pace reading as a different animation. Pause, an off-screen strip and
+ * a clip playing with sound all still take it to 0, and they win over hover.
  */
 export const galleryLoop = {
   pxPerSecond: 36,
   settle: duration.lg,
+  hoverScale: 1.25,
 } as const;
 
 /**

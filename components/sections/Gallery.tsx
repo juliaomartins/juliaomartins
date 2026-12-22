@@ -118,8 +118,9 @@ function PhotoSet({ clone = false }: { clone?: boolean }) {
  * the seam is pixel-exact at every breakpoint) and repeats; the second set
  * is a hidden copy that fills the gap as the first slides out.
  *
- * - Hover glides it to a stop and back; the Pause button (WCAG 2.2.2) does
- *   the same and stays paused until pressed again.
+ * - Hover glides it up to `galleryLoop.hoverScale` and back; the Pause
+ *   button (WCAG 2.2.2) glides it to a full stop and stays paused until
+ *   pressed again, which is what meets the standard — not the hover.
  * - It also rests while off-screen, so nothing animates unseen, and while
  *   the comic clip plays with sound, so the visitor can watch it.
  * - Reduced motion and no-JS: no loop and no copy — the strip is a normal
@@ -150,9 +151,15 @@ export default function Gallery() {
         // A clip playing with sound holds the strip still (ComicClip).
         let held = false;
 
-        /** The speed it should be heading to right now. */
-        const target = () =>
-          pausedRef.current || hovering || held || !visible ? 0 : 1;
+        /**
+         * The speed it should be heading to right now. A stop wins over a
+         * lift: Pause, an off-screen strip and a clip playing with sound all
+         * hold it still even while the pointer is over it.
+         */
+        const target = () => {
+          if (pausedRef.current || held || !visible) return 0;
+          return hovering ? galleryLoop.hoverScale : 1;
+        };
         const glide = () => {
           const loop = loopRef.current;
           if (!loop) return;
