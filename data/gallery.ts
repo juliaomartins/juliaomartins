@@ -5,11 +5,13 @@ import { GalleryItem } from "@/types/gallery";
  * folder reads in order too; the strip itself sorts on `date`, newest first.
  *
  * Dates come from each file's camera metadata where it had one. The hills
- * photo carried none (November 2026), and the DRCCMD photo is dated to the
- * event (2–3 October 2026); only the month is shown, so day-level precision
- * there just keeps the order right.
+ * photo carried none (November 2026), the year-end party photo carried none
+ * either (its EXIF was stripped; dated from the filename), and the DRCCMD
+ * photo is dated to the event (2–3 October 2026); only the month is shown,
+ * so day-level precision there just keeps the order right.
  */
 export const galleryItems: readonly GalleryItem[] = [
+  { id: "yearEndPartyLuckyDraw", src: "/gallery/juliao-martins-2026-12-19-telemor-year-end-party-lucky-draw.jpg", date: "2026-12-19", width: 2560, height: 1920 },
   { id: "hills", src: "/gallery/juliao-martins-2026-11-mount-rabilau-maubisse.jpg", date: "2026-11-01", width: 1536, height: 2048 },
   {
     id: "hacktoberfestCheer",
@@ -27,5 +29,4 @@ export const galleryItems: readonly GalleryItem[] = [
   { id: "monographDefenseIob", src: "/gallery/juliao-martins-2026-09-24-monograph-defense-day-iob.jpg", date: "2026-09-24", width: 1536, height: 2048 },
   { id: "monographDefense", src: "/gallery/juliao-martins-2026-09-24-monograph-defense-day.jpg", date: "2026-09-24", width: 1536, height: 2048 },
   { id: "picnicTeam", src: "/gallery/juliao-martins-2026-07-18-telemor-island-picnic-team.jpg", date: "2026-07-18T16:26", width: 2048, height: 1365 },
-  { id: "picnicGroup", src: "/gallery/juliao-martins-2026-07-18-telemor-island-picnic-group.jpg", date: "2026-07-18T16:22", width: 2048, height: 1365 },
 ];

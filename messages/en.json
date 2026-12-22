@@ -110,6 +110,7 @@
     "pause": "Pause",
     "play": "Play",
     "captions": {
+      "yearEndPartyLuckyDraw": "Winning the Special Lucky Draw of the General Director at the Telemor Year End Party 2026",
       "hills": "On Mount Rabilau (I ❤️ Maubisse), far from the city of Díli",
       "hacktoberfestCheer": "Dili Hacktoberfest 2026 👏🔥",
       "hacktoberfestFriends": "With friends at Dili Hacktoberfest 2026",
@@ -117,8 +118,7 @@
       "drccmdInovtec": "Julião Martins and the Inovtec team with H.E. Arsénio Pereira da Silva at DRCCMD 2026",
       "monographDefenseIob": "Monograph Defense Day at the Institute of Business (IOB)",
       "monographDefense": "Monograph Defense Day at the Institute of Business (IOB)",
-      "picnicTeam": "The team at Telemor Island Picnic 2026",
-      "picnicGroup": "Everyone at Telemor Island Picnic 2026"
+      "picnicTeam": "The team at Telemor Island Picnic 2026"
     },
     "months": [
       "Jan",
