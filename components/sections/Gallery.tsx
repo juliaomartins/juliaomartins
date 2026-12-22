@@ -16,6 +16,7 @@ import type { GalleryItem } from "@/types/gallery";
 import ComicClip from "./ComicClip";
 import type { GalleryHoldDetail } from "./galleryControls";
 import GalleryVideo from "./GalleryVideo";
+import StoryReel from "./StoryReel";
 
 /** Strip heights in rem; widths follow each photo's own ratio. Keep in step
  * with the h-64 / md:h-96 classes below. */
@@ -47,9 +48,10 @@ function PhotoSet({ clone = false }: { clone?: boolean }) {
           <li
             key={item.id}
             data-gallery-item=""
-            // The copy is inert, except the comic clip: its sound button must
-            // work whichever copy happens to be on screen.
-            inert={clone && !item.video?.comic}
+            // The copy is inert, except the comic clip and the story reel:
+            // their controls (and the reel's hover) must work whichever copy
+            // happens to be on screen.
+            inert={clone && !item.video?.comic && !item.story}
             className="shrink-0 snap-start"
           >
             {/* As wide as the photo; the caption wraps inside it. */}
@@ -83,6 +85,14 @@ function PhotoSet({ clone = false }: { clone?: boolean }) {
                     width={item.width}
                     height={item.height}
                     label={caption}
+                  />
+                ) : item.story ? (
+                  <StoryReel
+                    cover={item.src}
+                    frames={item.story.frames}
+                    label={caption}
+                    sizes={sizesFor(item)}
+                    clone={clone}
                   />
                 ) : (
                   <Image

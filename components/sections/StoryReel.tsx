@@ -1,0 +1,419 @@
+"use client";
+
+import { useGSAP } from "@gsap/react";
+import { ChevronRight, Play, RotateCcw, Square } from "lucide-react";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
+
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { cn } from "@/lib/utils";
+import { gsap } from "@/motion/registry";
+import { clip, duration, ease, storyReel } from "@/motion/tokens";
+import type { StoryFrame } from "@/types/gallery";
+
+import { holdGallery, tilePill } from "./galleryControls";
+
+type Props = {
+  cover: string;
+  frames: readonly StoryFrame[];
+  /** The cover's caption, as its alt text. */
+  label: string;
+  sizes: string;
+  /** The loop's hidden copy: playable, but out of the tab order. */
+  clone?: boolean;
+};
+
+/** rest: the cover · playing: frames wiping in · ended: holding the last. */
+type State = "rest" | "playing" | "ended";
+type Source = "hover" | "button";
+
+const isReady = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
+
+/**
+ * A gallery photo that opens into its story: the frames play over the cover
+ * in order, each wiping up from its lower edge (the site's `clip` unveil)
+ * and settling from a slight scale, with a progress mark per frame.
+ *
+ * - Mouse: plays while the pointer is over it and returns to the cover when
+ *   it leaves. The strip holds still meanwhile, without the comic clip's
+ *   nudge: sliding the tile under a resting pointer could pull it out from
+ *   under it.
+ * - Button (touch, keyboard, any pointer): play / stop / replay, holding the
+ *   strip with the nudge until the story ends.
+ * - Frames are in the server HTML but not displayed until the first hover,
+ *   focus or press, so they download only for visitors who ask for them. A
+ *   frame that hasn't decoded yet holds the one before it on screen.
+ * - Off-screen it snaps back to the cover and lets the strip go.
+ *
+ * Reduced motion: nothing plays by itself; the button steps through the
+ * photos instantly and wraps back to the cover. No JS: the cover alone.
+ */
+export default function StoryReel({
+  cover,
+  frames,
+  label,
+  sizes,
+  clone = false,
+}: Props) {
+  const t = useTranslations("gallery.story");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const reduced = usePrefersReducedMotion();
+
+  const [armed, setArmed] = useState(false);
+  const [state, setState] = useState<State>("rest");
+  const [current, setCurrent] = useState(0);
+
+  const stateRef = useRef<State>("rest");
+  const currentRef = useRef(0);
+  const sourceRef = useRef<Source | null>(null);
+  /** Stopped from the button while hovered: don't restart until it leaves. */
+  const suppressHoverRef = useRef(false);
+  const holdingRef = useRef(false);
+  /** Bumped on every play / stop, so a late decode can tell it is stale. */
+  const runRef = useRef(0);
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
+  const reducedRef = useRef(false);
+
+  const go = (next: State) => {
+    stateRef.current = next;
+    setState(next);
+  };
+  const show = (n: number) => {
+    currentRef.current = n;
+    setCurrent(n);
+  };
+  const arm = () => setArmed(true);
+
+  /** Hold (or release) the strip, dispatching only on a change. */
+  const setHold = (on: boolean, nudge = true) => {
+    const root = rootRef.current;
+    if (!root || holdingRef.current === on) return;
+    holdingRef.current = on;
+    holdGallery(root, on, { nudge });
+  };
+
+  const parts = () => {
+    const root = rootRef.current;
+    if (!root) return null;
+    return {
+      layers: gsap.utils.toArray<HTMLElement>("[data-story-frame]", root),
+      imgs: gsap.utils.toArray<HTMLImageElement>("[data-story-frame] img", root),
+      fills: gsap.utils.toArray<HTMLElement>("[data-story-mark]", root),
+      marks: root.querySelector<HTMLElement>("[data-story-marks]"),
+    };
+  };
+  type Parts = NonNullable<ReturnType<typeof parts>>;
+
+  /** Every frame hidden and at rest; the cover on show. */
+  const reset = (p: Parts) => {
+    gsap.set(p.layers, { clipPath: clip.hidden });
+    gsap.set(p.imgs, { scale: 1 });
+    gsap.set(p.fills, { scaleX: 0 });
+    if (p.marks) gsap.set(p.marks, { opacity: 0 });
+    show(0);
+  };
+
+  /** Back to the cover: the top frame collapses down, or all at once. */
+  const toCover = (animated: boolean) => {
+    const p = parts();
+    if (!p) return;
+    const run = ++runRef.current;
+    timelineRef.current?.kill();
+    timelineRef.current = null;
+    sourceRef.current = null;
+    const top = currentRef.current;
+    go("rest");
+    if (!animated || top === 0) {
+      reset(p);
+      return;
+    }
+    // Hide everything under the top frame first, or collapsing it would
+    // reveal the frame before it instead of the cover.
+    p.layers.forEach((layer, i) => {
+      if (i !== top - 1) gsap.set(layer, { clipPath: clip.hidden });
+    });
+    show(0);
+    const back = gsap.timeline({
+      onComplete: () => {
+        if (run === runRef.current) reset(p);
+      },
+    });
+    back.to(p.layers[top - 1], {
+      clipPath: clip.hidden,
+      duration: storyReel.back,
+      ease: ease.in,
+    });
+    if (p.marks) {
+      back.to(p.marks, { opacity: 0, duration: storyReel.back, ease: ease.in }, 0);
+    }
+    timelineRef.current = back;
+  };
+
+  const play = (source: Source) => {
+    const p = parts();
+    if (!p) return;
+    arm();
+    const run = ++runRef.current;
+    timelineRef.current?.kill();
+    reset(p);
+    sourceRef.current = source;
+    suppressHoverRef.current = false;
+    go("playing");
+    setHold(true, source === "button");
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        if (run !== runRef.current) return;
+        go("ended");
+        if (sourceRef.current === "button") setHold(false);
+      },
+    });
+    if (p.marks) tl.to(p.marks, { opacity: 1, duration: duration.md }, 0);
+    p.layers.forEach((layer, i) => {
+      const at = i * storyReel.step;
+      const img = p.imgs[i];
+      tl.call(
+        () => {
+          if (isReady(img)) {
+            show(i + 1);
+            return;
+          }
+          // Not decoded yet: hold the frame before it until it is. A frame
+          // that fails to load resumes the reel too, rather than freezing it.
+          tl.pause();
+          img
+            .decode()
+            .catch(() => {})
+            .finally(() => {
+              if (run !== runRef.current) return;
+              show(i + 1);
+              tl.resume();
+            });
+        },
+        [],
+        at
+      );
+      tl.fromTo(
+        layer,
+        { clipPath: clip.hidden },
+        { clipPath: clip.shown, duration: storyReel.wipe, ease: ease.out },
+        at
+      );
+      tl.fromTo(
+        img,
+        { scale: storyReel.scaleFrom },
+        { scale: 1, duration: storyReel.step, ease: ease.out },
+        at
+      );
+      if (p.fills[i]) {
+        tl.fromTo(
+          p.fills[i],
+          { scaleX: 0 },
+          { scaleX: 1, duration: storyReel.step, ease: ease.none },
+          at
+        );
+      }
+    });
+    timelineRef.current = tl;
+  };
+
+  /** Reduced motion: the next photo at once (after it decodes), wrapping. */
+  const step = () => {
+    const p = parts();
+    if (!p) return;
+    const from = currentRef.current;
+    const to = from === frames.length ? 0 : from + 1;
+    const run = ++runRef.current;
+    const swap = () => {
+      if (run !== runRef.current) return;
+      if (from > 0) gsap.set(p.layers[from - 1], { clipPath: clip.hidden });
+      if (to > 0) gsap.set(p.layers[to - 1], { clipPath: clip.shown });
+      show(to);
+    };
+    const img = to > 0 ? p.imgs[to - 1] : null;
+    if (!img || isReady(img)) swap();
+    else img.decode().catch(() => {}).finally(swap);
+  };
+
+  /** Event handlers, made context-safe once the GSAP context exists. */
+  const handlersRef = useRef<{
+    enter: (event: PointerEvent) => void;
+    leave: () => void;
+    button: () => void;
+  } | null>(null);
+
+  useGSAP(
+    (_context, contextSafe) => {
+      const root = rootRef.current;
+      if (!root || !contextSafe) return;
+      gsap.set(gsap.utils.toArray<HTMLElement>("[data-story-mark]", root), {
+        scaleX: 0,
+      });
+
+      const mm = gsap.matchMedia();
+      mm.add(
+        {
+          full: "(prefers-reduced-motion: no-preference)",
+          still: "(prefers-reduced-motion: reduce)",
+        },
+        (context) => {
+          reducedRef.current = Boolean(context.conditions?.still);
+          // Leaving this mode (or unmounting): drop whatever was playing.
+          return () => {
+            runRef.current++;
+            timelineRef.current?.kill();
+            timelineRef.current = null;
+            sourceRef.current = null;
+            const p = parts();
+            if (p) reset(p);
+            go("rest");
+            setHold(false);
+          };
+        }
+      );
+
+      handlersRef.current = {
+        enter: contextSafe((event: PointerEvent) => {
+          const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+          if (event.pointerType !== "mouse" || !fine || reducedRef.current) return;
+          arm();
+          if (stateRef.current === "rest" && !suppressHoverRef.current) play("hover");
+        }),
+        leave: contextSafe(() => {
+          suppressHoverRef.current = false;
+          if (sourceRef.current !== "hover") return;
+          toCover(true);
+          setHold(false);
+        }),
+        button: contextSafe(() => {
+          arm();
+          if (reducedRef.current) {
+            step();
+            return;
+          }
+          if (stateRef.current === "playing") {
+            if (sourceRef.current === "hover") suppressHoverRef.current = true;
+            toCover(true);
+            setHold(false);
+            return;
+          }
+          play("button");
+        }),
+      };
+
+      // Off-screen: snap back to the cover and let the strip go.
+      const offScreen = contextSafe(() => {
+        if (stateRef.current === "rest" && currentRef.current === 0) return;
+        toCover(false);
+        setHold(false);
+      });
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) offScreen();
+        },
+        { threshold: 0 }
+      );
+      observer.observe(root);
+
+      return () => {
+        observer.disconnect();
+        handlersRef.current = null;
+        mm.revert();
+      };
+    },
+    { scope: rootRef }
+  );
+
+  // The copy sits in an aria-hidden list: let the mouse use it without
+  // moving focus into it.
+  const keepFocus = clone
+    ? (event: MouseEvent) => event.preventDefault()
+    : undefined;
+
+  const total = frames.length;
+  const [text, Icon] = reduced
+    ? current === 0
+      ? [t("play"), Play]
+      : [t("next", { current, total }), ChevronRight]
+    : state === "playing"
+      ? [t("stop"), Square]
+      : state === "ended"
+        ? [t("replay"), RotateCcw]
+        : [t("play"), Play];
+
+  return (
+    <div
+      ref={rootRef}
+      data-story-reel=""
+      data-state={state}
+      data-current={current}
+      onPointerEnter={(event) => handlersRef.current?.enter(event)}
+      onPointerLeave={() => handlersRef.current?.leave()}
+      className="absolute inset-0"
+    >
+      <Image
+        src={cover}
+        alt={label}
+        fill
+        sizes={sizes}
+        aria-hidden={current > 0 || undefined}
+        className="object-cover"
+      />
+
+      {frames.map((frame, i) => (
+        <div
+          key={frame.id}
+          data-story-frame=""
+          aria-hidden={current === i + 1 ? undefined : true}
+          className={cn("absolute inset-0 overflow-hidden", !armed && "hidden")}
+          style={{ clipPath: clip.hidden }}
+        >
+          <Image
+            src={frame.src}
+            alt={t(`frames.${frame.id}`)}
+            fill
+            sizes={sizes}
+            className="object-cover"
+          />
+        </div>
+      ))}
+
+      {/* Progress: one mark per frame. Its fill's scale belongs to GSAP —
+          no scale-x utility, which Tailwind compiles to the separate CSS
+          `scale` property and would multiply with GSAP's transform. */}
+      {!reduced && (
+        <div
+          data-story-marks=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-3 top-3 flex gap-1 opacity-0"
+        >
+          {frames.map((frame) => (
+            <span
+              key={frame.id}
+              className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/40"
+            >
+              <span data-story-mark="" className="block h-full origin-left bg-white" />
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="pointer-events-none absolute inset-x-2 bottom-2 flex">
+        <button
+          type="button"
+          onClick={() => handlersRef.current?.button()}
+          onFocus={arm}
+          onMouseDown={keepFocus}
+          tabIndex={clone ? -1 : undefined}
+          // Icon only on a phone, where the photo is small; the label stays
+          // for assistive tech.
+          className={`${tilePill} w-11 justify-center md:w-auto md:pl-4 md:pr-5`}
+        >
+          <Icon aria-hidden className="size-4" />
+          <span className="sr-only md:not-sr-only">{text}</span>
+        </button>
+      </div>
+    </div>
+  );
+}

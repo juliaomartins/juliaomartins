@@ -140,6 +140,21 @@
       "resume": "Resume video",
       "mute": "Sound off, back to the silent loop",
       "replay": "Replay with sound"
+    },
+    "story": {
+      "play": "Play the story",
+      "stop": "Stop",
+      "replay": "Replay",
+      "next": "Next photo · {current} / {total}",
+      "frames": {
+        "nameOnScreen": "Julião de Jesus Martins's name comes up on the Special Lucky Draw screen",
+        "celebrating": "Julião celebrating with his arms wide among the tables",
+        "walkingUp": "Walking up to the stage to collect the prize",
+        "withTheCio": "On stage with the CIO",
+        "onStage": "Celebrating on stage with the CIO",
+        "handshake": "Shaking hands with the CIO",
+        "prizePhoto": "With the CIO after winning the $300 prize"
+      }
     }
   },
   "contact": {

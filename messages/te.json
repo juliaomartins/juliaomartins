@@ -140,6 +140,21 @@
       "resume": "Kontinua vídeo",
       "mute": "Hamate lian, fila ba loop",
       "replay": "Toka fali ho lian"
+    },
+    "story": {
+      "play": "Haree istória",
+      "stop": "Para",
+      "replay": "Haree fali",
+      "next": "Foto tuir mai · {current} / {total}",
+      "frames": {
+        "nameOnScreen": "Naran Julião de Jesus Martins mosu iha ekran Sorteiu Espesiál",
+        "celebrating": "Julião selebra ho liman luan entre meza sira",
+        "walkingUp": "La'o sa'e ba palku atu simu prémiu",
+        "withTheCio": "Iha palku ho CIO",
+        "onStage": "Selebra iha palku ho CIO",
+        "handshake": "Kaer liman ho CIO",
+        "prizePhoto": "Ho CIO hafoin manán prémiu $300"
+      }
     }
   },
   "contact": {

@@ -1,3 +1,10 @@
+/** One photo of a story reel: shown in order over the cover (StoryReel). */
+export type StoryFrame = {
+  /** Stable id; also the alt key in messages (gallery.story.frames.<id>). */
+  id: string;
+  src: string;
+};
+
 export type GalleryItem = {
   /** Stable id; also the caption key in messages (gallery.captions.<id>). */
   id: string;
@@ -18,4 +25,10 @@ export type GalleryItem = {
    * choreography is cut to that one clip's audio, so it is not a generic flag.
    */
   video?: { poster: string; comic?: boolean };
+  /**
+   * Present when the photo opens into a short story: these frames play over
+   * it in order on hover or from its button (StoryReel). Every frame is
+   * exported at the item's own width and height, so they share its box.
+   */
+  story?: { frames: readonly StoryFrame[] };
 };

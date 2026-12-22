@@ -88,6 +88,19 @@ export const galleryLoop = {
 } as const;
 
 /**
+ * Gallery story reel (StoryReel). Each frame wipes up over `wipe` and is on
+ * show for `step` (frame i starts at i × step), settling from `scaleFrom` to
+ * 1 across it; `back` is the collapse to the cover when the visitor leaves.
+ * Seven frames ≈ 7.7s.
+ */
+export const storyReel = {
+  wipe: 0.6,
+  step: 1.1,
+  scaleFrom: 1.04,
+  back: duration.lg,
+} as const;
+
+/**
  * Comic overlay for the Dili Hacktoberfest clip (ComicClip).
  *
  * `cue` is in seconds of the video and was measured from its audio track (a
