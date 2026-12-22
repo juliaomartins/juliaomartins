@@ -161,6 +161,10 @@ export default function StoryReel({
     suppressHoverRef.current = false;
     go("playing");
     setHold(true, source === "button");
+    // Start states, set once here: the tweens below are plain `to`s, which
+    // read them only when the playhead reaches each frame. Twenty-one
+    // `fromTo`s would all render at creation, inside the hover handler.
+    gsap.set(p.imgs, { scale: storyReel.scaleFrom });
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -194,22 +198,15 @@ export default function StoryReel({
         [],
         at
       );
-      tl.fromTo(
+      tl.to(
         layer,
-        { clipPath: clip.hidden },
         { clipPath: clip.shown, duration: storyReel.wipe, ease: ease.out },
         at
       );
-      tl.fromTo(
-        img,
-        { scale: storyReel.scaleFrom },
-        { scale: 1, duration: storyReel.step, ease: ease.out },
-        at
-      );
+      tl.to(img, { scale: 1, duration: storyReel.step, ease: ease.out }, at);
       if (p.fills[i]) {
-        tl.fromTo(
+        tl.to(
           p.fills[i],
-          { scaleX: 0 },
           { scaleX: 1, duration: storyReel.step, ease: ease.none },
           at
         );
@@ -247,8 +244,12 @@ export default function StoryReel({
     (_context, contextSafe) => {
       const root = rootRef.current;
       if (!root || !contextSafe) return;
+      // Parse every transform once now, not inside the first hover.
       gsap.set(gsap.utils.toArray<HTMLElement>("[data-story-mark]", root), {
         scaleX: 0,
+      });
+      gsap.set(gsap.utils.toArray<HTMLElement>("[data-story-frame] img", root), {
+        scale: 1,
       });
 
       const mm = gsap.matchMedia();
@@ -399,7 +400,12 @@ export default function StoryReel({
         </div>
       )}
 
-      <div className="pointer-events-none absolute inset-x-2 bottom-2 flex">
+      {/* Needs JS: hidden without it (globals.css), so no dead button sits on
+          the cover. */}
+      <div
+        data-story-controls=""
+        className="pointer-events-none absolute inset-x-2 bottom-2 flex"
+      >
         <button
           type="button"
           onClick={() => handlersRef.current?.button()}

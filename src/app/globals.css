@@ -297,6 +297,13 @@ html:not([data-motion="full"]) [data-gallery-fade] {
   display: none;
 }
 
+/* The story reel's button (StoryReel) does nothing without JS, and the head
+   probe stamps no data-motion then: the cover is the whole photo. With
+   reduced motion it stays — there it steps through the frames. */
+html:not([data-motion]) [data-story-controls] {
+  display: none;
+}
+
 /* ---------------------------------------------------------------------------
    Skip link. Visually hidden until focused, then pinned to the top-left.
    --------------------------------------------------------------------------- */
