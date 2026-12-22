@@ -1,6 +1,6 @@
 # Gallery story reel: Telemor Year End Party lucky draw (design spec)
 
-Date: 2026-12-22 · Status: awaiting Julião's approval
+Date: 2026-12-22 · Status: approved by Julião (2026-12-22)
 
 ## Intent
 
@@ -59,7 +59,8 @@ top of it.
   with-the-cio, on-stage, handshake, prize-photo).
 - The 15 originals (135 MB) and the 137 MB zip leave `public/` before
   anything is committed. Anything in `public/` is deployed and downloadable.
-  **Where they go is Julião's call** (see the open question below).
+  Moved (approved) to `C:\workplace\lucky-draw-originals\`, outside the repo;
+  frames are generated from there.
 
 ### Data
 - `GalleryItem` gains an optional `story?: { frames: readonly StoryFrame[] }`.
