@@ -133,8 +133,8 @@ function PhotoSet({ clone = false }: { clone?: boolean }) {
  *   button (WCAG 2.2.2) glides it to a full stop and stays paused until
  *   pressed again, which is what meets the standard — not the hover.
  * - It also rests while off-screen, so nothing animates unseen, and while
- *   any tile holds it (`gallery:hold`): the comic clip playing with sound,
- *   the story reel playing. It moves again only once every holder has let go.
+ *   any tile holds it (`gallery:hold`): the comic clip playing with sound
+ *   or under the mouse, the story reel playing. It moves again only once every holder has let go.
  * - Reduced motion and no-JS: no loop and no copy — the strip is a normal
  *   swipe/keyboard-scrollable row (globals.css), and the button is hidden.
  */

@@ -3,7 +3,13 @@
 import { useGSAP } from "@gsap/react";
 import { Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { buildComicTimeline } from "@/motion/comicTimeline";
@@ -38,7 +44,8 @@ const silence = (video: HTMLVideoElement) => {
  * overlay telling the sound in pictures: the speech bubble while she speaks,
  * YES! YES! YES! on each shout. "Play with sound" restarts it once with its
  * real audio and stops the strip drifting while it plays; at the end it
- * holds on the closing title until replayed or scrolled away.
+ * holds on the closing title until replayed or scrolled away. A mouse
+ * resting on the clip stops the strip too, so it can be watched where it is.
  *
  * The overlay is one paused GSAP timeline whose time is set from
  * `video.currentTime` on every tick while the video plays, and once on pause,
@@ -70,6 +77,28 @@ export default function ComicClip({
   };
 
   /** Ask the gallery strip to stop (or resume) drifting. */
+  /**
+   * Mouse over the clip: the strip stops so the clip can be watched, and
+   * goes again when the mouse leaves. No nudge: sliding the tile under a
+   * resting pointer could pull it out from under it. Held from the <video>,
+   * not the root, so it is a separate holder from the sound session's hold
+   * and neither can release the other. Touch has no hover, so taps skip it.
+   */
+  const hoverHoldRef = useRef(false);
+  const onPointerEnter = (event: PointerEvent) => {
+    const video = videoRef.current;
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!video || event.pointerType !== "mouse" || !fine || hoverHoldRef.current) return;
+    hoverHoldRef.current = true;
+    holdGallery(video, true, { nudge: false });
+  };
+  const onPointerLeave = () => {
+    const video = videoRef.current;
+    if (!video || !hoverHoldRef.current) return;
+    hoverHoldRef.current = false;
+    holdGallery(video, false, { nudge: false });
+  };
+
   const hold = (on: boolean) => {
     if (rootRef.current) holdGallery(rootRef.current, on);
   };
@@ -201,7 +230,13 @@ export default function ComicClip({
   const tabIndex = clone ? -1 : undefined;
 
   return (
-    <div ref={rootRef} data-comic-clip="" className="@container absolute inset-0">
+    <div
+      ref={rootRef}
+      data-comic-clip=""
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
+      className="@container absolute inset-0"
+    >
       <video
         ref={videoRef}
         src={src}
