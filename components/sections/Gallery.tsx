@@ -14,6 +14,7 @@ import { ease, galleryLoop } from "@/motion/tokens";
 import type { GalleryItem } from "@/types/gallery";
 
 import ComicClip from "./ComicClip";
+import type { GalleryHoldDetail } from "./galleryControls";
 import GalleryVideo from "./GalleryVideo";
 
 /** Strip heights in rem; widths follow each photo's own ratio. Keep in step
@@ -122,7 +123,8 @@ function PhotoSet({ clone = false }: { clone?: boolean }) {
  *   button (WCAG 2.2.2) glides it to a full stop and stays paused until
  *   pressed again, which is what meets the standard — not the hover.
  * - It also rests while off-screen, so nothing animates unseen, and while
- *   the comic clip plays with sound, so the visitor can watch it.
+ *   any tile holds it (`gallery:hold`): the comic clip playing with sound,
+ *   the story reel playing. It moves again only once every holder has let go.
  * - Reduced motion and no-JS: no loop and no copy — the strip is a normal
  *   swipe/keyboard-scrollable row (globals.css), and the button is hidden.
  */
@@ -148,8 +150,9 @@ export default function Gallery() {
 
         let hovering = false;
         let visible = false;
-        // A clip playing with sound holds the strip still (ComicClip).
-        let held = false;
+        // Tiles holding the strip still (ComicClip, StoryReel). A set, so one
+        // tile letting go cannot release another's hold.
+        const holders = new Set<EventTarget>();
 
         /**
          * The speed it should be heading to right now. A stop wins over a
@@ -157,7 +160,7 @@ export default function Gallery() {
          * hold it still even while the pointer is over it.
          */
         const target = () => {
-          if (pausedRef.current || held || !visible) return 0;
+          if (pausedRef.current || holders.size > 0 || !visible) return 0;
           return hovering ? galleryLoop.hoverScale : 1;
         };
         const glide = () => {
@@ -216,22 +219,31 @@ export default function Gallery() {
         section.addEventListener("gallery:toggle", glide);
 
         const onHold = (event: Event) => {
-          held = (event as CustomEvent<boolean>).detail;
+          const from = event.target;
+          if (!from) return;
+          const { on, nudge } = (event as CustomEvent<GalleryHoldDetail>).detail;
+          if (on) holders.add(from);
+          else holders.delete(from);
           glide();
 
-          // Nudge the clip fully into the window while it plays, and back
-          // after. The nudge is on a wrapper around the track, not the
-          // loop's own x: moving the loop's playhead could wrap it, which
-          // swaps the copy on screen for the other one mid-play.
+          // Nudge the tile fully into the window while it holds, if it asks,
+          // and back once nobody holds. The nudge is on a wrapper around the
+          // track, not the loop's own x: moving the loop's playhead could
+          // wrap it, which swaps the copy on screen for the other one mid-play.
           const shift = Number(gsap.getProperty(shifter, "x"));
-          let by = -shift;
-          if (held) {
-            const clip = (event.target as HTMLElement).getBoundingClientRect();
+          let by: number;
+          if (on && nudge) {
+            const clip = (from as HTMLElement).getBoundingClientRect();
             const frame = viewport.getBoundingClientRect();
             const gutter = parseFloat(getComputedStyle(viewport).paddingLeft);
             const before = frame.left + gutter - clip.left;
             const after = frame.right - gutter - clip.right;
             by = before > 0 ? before : Math.min(after, 0);
+          } else if (!on && holders.size === 0) {
+            by = -shift;
+          } else {
+            // A hold without a nudge, or a release while others still hold.
+            return;
           }
           gsap.to(shifter, {
             x: shift + by,

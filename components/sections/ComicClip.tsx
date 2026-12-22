@@ -10,6 +10,7 @@ import { buildComicTimeline } from "@/motion/comicTimeline";
 import { gsap } from "@/motion/registry";
 
 import ComicOverlay from "./ComicOverlay";
+import { holdGallery, tilePill } from "./galleryControls";
 
 type Props = {
   src: string;
@@ -24,9 +25,6 @@ type Props = {
 /** silent: muted loop in the strip · sound: playing once, with audio ·
  * ended: holding the last frame and the closing title. */
 type Mode = "silent" | "sound" | "ended";
-
-const pill =
-  "press pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-black/70 text-sm font-medium text-white hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-97";
 
 const silence = (video: HTMLVideoElement) => {
   video.muted = true;
@@ -72,10 +70,9 @@ export default function ComicClip({
   };
 
   /** Ask the gallery strip to stop (or resume) drifting. */
-  const hold = (on: boolean) =>
-    rootRef.current?.dispatchEvent(
-      new CustomEvent("gallery:hold", { bubbles: true, detail: on })
-    );
+  const hold = (on: boolean) => {
+    if (rootRef.current) holdGallery(rootRef.current, on);
+  };
 
   useGSAP(
     () => {
@@ -147,9 +144,7 @@ export default function ComicClip({
           modeRef.current = "silent";
           setMode("silent");
           setPlaying(true);
-          root.dispatchEvent(
-            new CustomEvent("gallery:hold", { bubbles: true, detail: false })
-          );
+          holdGallery(root, false);
         }
       },
       { threshold: 0.1 }
@@ -236,7 +231,7 @@ export default function ComicClip({
                 onMouseDown={keepFocus}
                 tabIndex={tabIndex}
                 aria-label={playing ? t("pause") : t("resume")}
-                className={`${pill} w-11 justify-center`}
+                className={`${tilePill} w-11 justify-center`}
               >
                 {playing ? (
                   <Pause aria-hidden className="size-4" />
@@ -250,7 +245,7 @@ export default function ComicClip({
                 onMouseDown={keepFocus}
                 tabIndex={tabIndex}
                 aria-label={t("mute")}
-                className={`${pill} w-11 justify-center`}
+                className={`${tilePill} w-11 justify-center`}
               >
                 <VolumeX aria-hidden className="size-4" />
               </button>
@@ -264,7 +259,7 @@ export default function ComicClip({
               // Icon only on a phone, where the clip is small and a labelled
               // pill would sit on people's faces; the label stays for
               // assistive tech.
-              className={`${pill} w-11 justify-center md:w-auto md:pl-4 md:pr-5`}
+              className={`${tilePill} w-11 justify-center md:w-auto md:pl-4 md:pr-5`}
             >
               {mode === "ended" ? (
                 <RotateCcw aria-hidden className="size-4" />
