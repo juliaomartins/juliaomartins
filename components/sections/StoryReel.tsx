@@ -37,6 +37,22 @@ type Source = "hover" | "button";
 const isReady = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
 
 /**
+ * Settles once the image has loaded (or failed) and decoded. Waiting for the
+ * load first matters: a pending decode() rejects when a lazy image's request
+ * starts or changes in some engines, which would let a frame wipe in blank.
+ */
+const whenReady = (img: HTMLImageElement): Promise<void> =>
+  new Promise<void>((resolve) => {
+    if (img.complete) resolve();
+    else {
+      img.addEventListener("load", () => resolve(), { once: true });
+      img.addEventListener("error", () => resolve(), { once: true });
+    }
+  })
+    .then(() => img.decode())
+    .catch(() => {});
+
+/**
  * A gallery photo that opens into its story: the frames play over the cover
  * in order, each wiping up from its lower edge (the site's `clip` unveil)
  * and settling from a slight scale, with a progress mark per frame.
@@ -69,6 +85,7 @@ export default function StoryReel({
   const [armed, setArmed] = useState(false);
   const [state, setState] = useState<State>("rest");
   const [current, setCurrent] = useState(0);
+  const [stopReady, setStopReady] = useState(false);
 
   const stateRef = useRef<State>("rest");
   const currentRef = useRef(0);
@@ -80,6 +97,16 @@ export default function StoryReel({
   const runRef = useRef(0);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const reducedRef = useRef(false);
+  /**
+   * Whether a press now means Stop. A hover play waits `storyReel.grace`
+   * first: the pointer reaches the pill while hover starts the reel, and the
+   * click it was aiming as "Play the story" must not land on a Stop.
+   */
+  const stopReadyRef = useRef(false);
+  const armStop = (ready: boolean) => {
+    stopReadyRef.current = ready;
+    setStopReady(ready);
+  };
 
   const go = (next: State) => {
     stateRef.current = next;
@@ -169,6 +196,7 @@ export default function StoryReel({
     sourceRef.current = source;
     suppressHoverRef.current = false;
     go("playing");
+    armStop(source === "button");
     // Start states, set once here: the tweens below are plain `to`s, which
     // read them only when the playhead reaches each frame. Twenty-one
     // `fromTo`s would all render at creation, inside the hover handler.
@@ -182,6 +210,15 @@ export default function StoryReel({
       },
     });
     if (p.marks) tl.to(p.marks, { opacity: 1, duration: duration.md }, 0);
+    if (source === "hover") {
+      tl.call(
+        () => {
+          if (run === runRef.current) armStop(true);
+        },
+        [],
+        storyReel.grace
+      );
+    }
     p.layers.forEach((layer, i) => {
       const at = i * storyReel.step;
       const img = p.imgs[i];
@@ -191,17 +228,14 @@ export default function StoryReel({
             show(i + 1);
             return;
           }
-          // Not decoded yet: hold the frame before it until it is. A frame
+          // Not loaded yet: hold the frame before it until it is. A frame
           // that fails to load resumes the reel too, rather than freezing it.
           tl.pause();
-          img
-            .decode()
-            .catch(() => {})
-            .finally(() => {
-              if (run !== runRef.current) return;
-              show(i + 1);
-              tl.resume();
-            });
+          void whenReady(img).then(() => {
+            if (run !== runRef.current) return;
+            show(i + 1);
+            tl.resume();
+          });
         },
         [],
         at
@@ -238,13 +272,13 @@ export default function StoryReel({
     };
     const img = to > 0 ? p.imgs[to - 1] : null;
     if (!img || isReady(img)) swap();
-    else img.decode().catch(() => {}).finally(swap);
+    else void whenReady(img).then(swap);
   };
 
   /** Event handlers, made context-safe once the GSAP context exists. */
   const handlersRef = useRef<{
     enter: (event: PointerEvent) => void;
-    leave: () => void;
+    leave: (event: PointerEvent) => void;
     button: () => void;
   } | null>(null);
 
@@ -289,9 +323,12 @@ export default function StoryReel({
           arm();
           if (stateRef.current === "rest" && !suppressHoverRef.current) play("hover");
         }),
-        leave: contextSafe(() => {
+        // A mouse leaving brings the cover back, whatever started the play.
+        // Touch is skipped: a tap fires pointerleave before its click.
+        leave: contextSafe((event: PointerEvent) => {
           suppressHoverRef.current = false;
-          if (sourceRef.current !== "hover") return;
+          if (event.pointerType !== "mouse" || reducedRef.current) return;
+          if (stateRef.current === "rest" && currentRef.current === 0) return;
           toCover(true);
           setHold(false);
         }),
@@ -302,6 +339,9 @@ export default function StoryReel({
             return;
           }
           if (stateRef.current === "playing") {
+            // Early in a hover play the pill still reads "Play the story":
+            // the press is the play the visitor aimed at. It keeps going.
+            if (!stopReadyRef.current) return;
             if (sourceRef.current === "hover") suppressHoverRef.current = true;
             toCover(true);
             setHold(false);
@@ -367,7 +407,7 @@ export default function StoryReel({
     ? current === 0
       ? [t("play"), Play]
       : [t("next", { current, total }), ChevronRight]
-    : state === "playing"
+    : state === "playing" && stopReady
       ? [t("stop"), Square]
       : state === "ended"
         ? [t("replay"), RotateCcw]
@@ -380,7 +420,7 @@ export default function StoryReel({
       data-state={state}
       data-current={current}
       onPointerEnter={(event) => handlersRef.current?.enter(event)}
-      onPointerLeave={() => handlersRef.current?.leave()}
+      onPointerLeave={(event) => handlersRef.current?.leave(event)}
       className="absolute inset-0"
     >
       <div className="absolute inset-0" aria-hidden={current > 0 || undefined}>

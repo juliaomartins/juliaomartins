@@ -163,6 +163,11 @@ export default function Gallery() {
         // Tiles holding the strip still (ComicClip, StoryReel). A set, so one
         // tile letting go cannot release another's hold.
         const holders = new Set<EventTarget>();
+        // The holders that asked for the nudge (a tile being watched with its
+        // controls): while any holds, the edge fades step aside, since there
+        // is no drift to soften and they would cover a tile's controls.
+        const nudgers = new Set<EventTarget>();
+        const fades = gsap.utils.toArray<HTMLElement>("[data-gallery-fade]", section);
 
         /**
          * The speed it should be heading to right now. A stop wins over a
@@ -234,7 +239,15 @@ export default function Gallery() {
           const { on, nudge } = (event as CustomEvent<GalleryHoldDetail>).detail;
           if (on) holders.add(from);
           else holders.delete(from);
+          if (on && nudge) nudgers.add(from);
+          else if (!on) nudgers.delete(from);
           glide();
+          gsap.to(fades, {
+            opacity: nudgers.size > 0 ? 0 : 1,
+            duration: galleryLoop.settle,
+            ease: ease.inOut,
+            overwrite: true,
+          });
 
           // Nudge the tile fully into the window while it holds, if it asks,
           // and back once nobody holds. The nudge is on a wrapper around the
@@ -248,7 +261,9 @@ export default function Gallery() {
             const gutter = parseFloat(getComputedStyle(viewport).paddingLeft);
             const before = frame.left + gutter - clip.left;
             const after = frame.right - gutter - clip.right;
-            by = before > 0 ? before : Math.min(after, 0);
+            // Into the window; a tile wider than the window lines up its
+            // left edge, where the controls are, rather than its right.
+            by = Math.max(before, Math.min(after, 0));
           } else if (!on && holders.size === 0) {
             by = -shift;
           } else {
@@ -266,6 +281,7 @@ export default function Gallery() {
         section.addEventListener("gallery:hold", onHold);
 
         return () => {
+          gsap.set(fades, { clearProps: "opacity" });
           resize.disconnect();
           seen.disconnect();
           viewport.removeEventListener("pointerenter", enter);
@@ -331,7 +347,8 @@ export default function Gallery() {
           data-gallery-fade=""
           className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-linear-to-l from-background to-transparent"
         />
-        {/* Wrapper: nudged to bring a clip playing with sound into view. */}
+        {/* Wrapper: nudged to bring a holding tile (a clip playing with sound,
+            a story reel played from its button) into view. */}
         <div className="w-max">
           <div
             data-gallery-track=""

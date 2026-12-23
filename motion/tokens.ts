@@ -94,6 +94,9 @@ export const galleryLoop = {
  * Seven frames ≈ 7.7s.
  */
 export const storyReel = {
+  /** A hover play's first moment: the pill keeps "Play the story" and a
+   * press keeps it playing (the pointer reaches the pill as hover starts it). */
+  grace: 0.6,
   wipe: 0.6,
   step: 1.1,
   scaleFrom: 1.04,
