@@ -77,15 +77,16 @@ export const heroIdleTimeout = 1200;
  * (and back), rather than snapping the strip mid-frame.
  *
  * `hoverScale` is the timeScale the loop glides to while the pointer is over
- * the strip — a lift, not a jump, so the strip answers the pointer without
- * the pace reading as a different animation. Pause, an off-screen strip and
- * a tile holding it (the comic clip under the mouse or playing with sound, a
- * story reel playing) all still take it to 0, and they win over hover.
+ * the strip — a slow drift, not a stop, so a photo under the pointer is easy
+ * to look at while the strip still reads as moving. Pause, an off-screen
+ * strip and a tile holding it (the comic clip under the mouse or playing
+ * with sound, a story reel playing) all still take it to 0, and they win
+ * over hover.
  */
 export const galleryLoop = {
   pxPerSecond: 36,
   settle: duration.lg,
-  hoverScale: 1.25,
+  hoverScale: 0.35,
 } as const;
 
 /**

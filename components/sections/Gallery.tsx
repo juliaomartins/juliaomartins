@@ -129,9 +129,10 @@ function PhotoSet({ clone = false }: { clone?: boolean }) {
  * the seam is pixel-exact at every breakpoint) and repeats; the second set
  * is a hidden copy that fills the gap as the first slides out.
  *
- * - Hover glides it up to `galleryLoop.hoverScale` and back; the Pause
- *   button (WCAG 2.2.2) glides it to a full stop and stays paused until
- *   pressed again, which is what meets the standard — not the hover.
+ * - Hover glides it down to a slow drift (`galleryLoop.hoverScale`) and
+ *   back up; the Pause button (WCAG 2.2.2) glides it to a full stop and
+ *   stays paused until pressed again, which is what meets the standard —
+ *   not the hover.
  * - It also rests while off-screen, so nothing animates unseen, and while
  *   any tile holds it (`gallery:hold`): the comic clip playing with sound
  *   or under the mouse, the story reel playing. It moves again only once every holder has let go.
@@ -170,10 +171,11 @@ export default function Gallery() {
         const fades = gsap.utils.toArray<HTMLElement>("[data-gallery-fade]", section);
 
         /**
-         * The speed it should be heading to right now. A stop wins over a
-         * lift: Pause, an off-screen strip and any tile holding it (the comic
-         * clip under the mouse or playing with sound, a playing story reel)
-         * hold it still even while the pointer is over it.
+         * The speed it should be heading to right now. A stop wins over the
+         * hover's slow drift: Pause, an off-screen strip and any tile
+         * holding it (the comic clip under the mouse or playing with sound,
+         * a playing story reel) hold it still even while the pointer is
+         * over it.
          */
         const target = () => {
           if (pausedRef.current || holders.size > 0 || !visible) return 0;
