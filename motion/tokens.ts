@@ -79,7 +79,8 @@ export const heroIdleTimeout = 1200;
  * `hoverScale` is the timeScale the loop glides to while the pointer is over
  * the strip — a lift, not a jump, so the strip answers the pointer without
  * the pace reading as a different animation. Pause, an off-screen strip and
- * a clip playing with sound all still take it to 0, and they win over hover.
+ * a tile holding it (the comic clip under the mouse or playing with sound, a
+ * story reel playing) all still take it to 0, and they win over hover.
  */
 export const galleryLoop = {
   pxPerSecond: 36,
@@ -91,7 +92,9 @@ export const galleryLoop = {
  * Gallery story reel (StoryReel). Each frame wipes up over `wipe` and is on
  * show for `step` (frame i starts at i × step), settling from `scaleFrom` to
  * 1 across it; `back` is the collapse to the cover when the visitor leaves.
- * Seven frames ≈ 7.7s.
+ * Seven frames ≈ 7.7s. `frameWait` is how long the reel waits for a frame's
+ * photo before passing over it, so a request that never answers can't hold
+ * it forever.
  */
 export const storyReel = {
   /** A hover play's first moment: the pill keeps "Play the story" and a
@@ -101,6 +104,7 @@ export const storyReel = {
   step: 1.1,
   scaleFrom: 1.04,
   back: duration.lg,
+  frameWait: 8,
 } as const;
 
 /**

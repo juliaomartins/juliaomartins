@@ -146,6 +146,8 @@
       "stop": "Stop",
       "replay": "Replay",
       "next": "Next photo · {current} / {total}",
+      "restart": "Back to the start · {current} / {total}",
+      "list": "The story in {total} photos:",
       "frames": {
         "nameOnScreen": "Julião de Jesus Martins's name comes up on the Special Lucky Draw screen",
         "celebrating": "Julião celebrating with his arms wide among the tables",

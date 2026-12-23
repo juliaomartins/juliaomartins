@@ -171,7 +171,8 @@ export default function Gallery() {
 
         /**
          * The speed it should be heading to right now. A stop wins over a
-         * lift: Pause, an off-screen strip and a clip playing with sound all
+         * lift: Pause, an off-screen strip and any tile holding it (the comic
+         * clip under the mouse or playing with sound, a playing story reel)
          * hold it still even while the pointer is over it.
          */
         const target = () => {

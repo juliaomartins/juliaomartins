@@ -146,6 +146,8 @@
       "stop": "Para",
       "replay": "Haree fali",
       "next": "Foto tuir mai · {current} / {total}",
+      "restart": "Fila ba hahú · {current} / {total}",
+      "list": "Istória ho foto {total}:",
       "frames": {
         "nameOnScreen": "Naran Julião de Jesus Martins mosu iha ekran Sorteiu Espesiál",
         "celebrating": "Julião selebra ho liman luan entre meza sira",
